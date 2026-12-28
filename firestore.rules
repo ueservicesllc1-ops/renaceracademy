@@ -755,6 +755,25 @@ service cloud.firestore {
     }
 
     // =========================================================================
+    // 8e. Phase 16 Academic Quality Assurance (Server-Only Writes)
+    // =========================================================================
+    match /studentLearningGoals/{goalId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId)
+        || isTeacherAssignedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /academicInterventions/{interventionId} {
+      // Strictly confidential academic leadership & assigned teacher records;
+      // students and parents must NEVER read academic interventions.
+      allow read: if isAcademicLeadership()
+        || isTeacherAssignedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    // =========================================================================
     // 9. auditLogs Collection (Append-Only via Trusted Server Admin SDK)
     // =========================================================================
     match /auditLogs/{logId} {

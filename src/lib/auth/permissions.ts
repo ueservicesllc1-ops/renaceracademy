@@ -92,6 +92,9 @@ export const PERMISSIONS = [
   "transcripts:read_all",
   "transcripts:read_self",
   "transcripts:read_linked",
+  "quality:read_institutional",
+  "quality:interventions:manage",
+  "quality:policy:manage",
   "enrollments:read_all",
   "enrollments:read_self",
   "enrollments:write",
@@ -243,6 +246,9 @@ const ROLE_PERMISSION_MATRIX: Record<UserRole, readonly Permission[]> = {
     "certificates:issue",
     "certificates:revoke",
     "transcripts:read_all",
+    "quality:read_institutional",
+    "quality:interventions:manage",
+    "quality:policy:manage",
   ],
   academic_director: [
     "users:read",
@@ -343,6 +349,9 @@ const ROLE_PERMISSION_MATRIX: Record<UserRole, readonly Permission[]> = {
     "certificates:issue",
     "certificates:revoke",
     "transcripts:read_all",
+    "quality:read_institutional",
+    "quality:interventions:manage",
+    "quality:policy:manage",
   ],
   admin_staff: [
     "users:read",
@@ -468,6 +477,8 @@ const ROLE_PERMISSION_MATRIX: Record<UserRole, readonly Permission[]> = {
     "library:read",
     "certificates:read_all",
     "transcripts:read_all",
+    "quality:read_institutional",
+    "quality:interventions:manage",
   ],
   teacher: [
     "students:read_assigned",

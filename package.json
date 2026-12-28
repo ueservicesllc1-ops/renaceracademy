@@ -22,8 +22,9 @@
     "test:certificates": "tsx --test tests/phase14-certificates-transcripts.test.ts",
     "test:portals": "tsx --test tests/phase15-portal-unification.test.ts",
     "test:b2-proxy": "tsx --test tests/b2-proxy-railway.test.ts",
+    "test:quality": "tsx --test tests/phase16-1-academic-quality-domain.test.ts tests/phase16-2-academic-quality-api.test.ts tests/phase16-3-academic-quality-ui.test.ts tests/phase16-4-academic-quality-qa.test.ts",
     "test:browser": "tsx --test tests/browser/phase13-1-music-player.browser.test.ts",
-    "test": "tsx --test tests/phase03-auth-and-security.test.ts tests/phase04-admin-modules.test.ts tests/phase05-academic-modules.test.ts tests/phase06-class-operations.test.ts tests/phase07-assessments-and-progress.test.ts tests/phase08-lms-platform.test.ts tests/phase09-finance-and-billing.test.ts tests/phase09-1-hardening.test.ts tests/phase10-communications.test.ts tests/phase10-1-communications-completion.test.ts tests/phase11-admissions-lifecycle.test.ts tests/phase11-1-admissions-hardening.test.ts tests/phase12-academic-operations.test.ts tests/phase13-campus-lms.test.ts tests/phase13-1-campus-verification.test.ts tests/phase14-certificates-transcripts.test.ts tests/phase15-portal-unification.test.ts tests/b2-proxy-railway.test.ts",
+    "test": "tsx --test tests/phase03-auth-and-security.test.ts tests/phase04-admin-modules.test.ts tests/phase05-academic-modules.test.ts tests/phase06-class-operations.test.ts tests/phase07-assessments-and-progress.test.ts tests/phase08-lms-platform.test.ts tests/phase09-finance-and-billing.test.ts tests/phase09-1-hardening.test.ts tests/phase10-communications.test.ts tests/phase10-1-communications-completion.test.ts tests/phase11-admissions-lifecycle.test.ts tests/phase11-1-admissions-hardening.test.ts tests/phase12-academic-operations.test.ts tests/phase13-campus-lms.test.ts tests/phase13-1-campus-verification.test.ts tests/phase14-certificates-transcripts.test.ts tests/phase15-portal-unification.test.ts tests/b2-proxy-railway.test.ts tests/phase16-1-academic-quality-domain.test.ts tests/phase16-2-academic-quality-api.test.ts tests/phase16-3-academic-quality-ui.test.ts tests/phase16-4-academic-quality-qa.test.ts",
     "seed:dev": "tsx scripts/seed-dev.ts",
     "provision:super-admin": "tsx scripts/provision-super-admin.ts"
   },
@@ -32,6 +33,7 @@
     "firebase-admin": "^14.7.0",
     "lucide-react": "^0.511.0",
     "next": "^15.3.2",
+    "nodemailer": "^11.4.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zod": "^4.6.7"
@@ -39,6 +41,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.7",
     "@types/node": "^22.15.18",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.4",
     "eslint": "^9.27.0",

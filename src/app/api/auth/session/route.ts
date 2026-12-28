@@ -62,16 +62,22 @@ export async function POST(request: Request) {
       );
     }
 
+    const isEmailVerified = Boolean(
+      decoded.email_verified || user.emailVerified
+    );
+
     await syncUserLoginMetadata({
       uid: user.uid,
-      emailVerified: Boolean(decoded.email_verified),
+      emailVerified: isEmailVerified,
     });
 
     await createSessionCookieFromIdToken(idToken, rememberMe);
 
     return NextResponse.json({
-      user: { ...user, emailVerified: Boolean(decoded.email_verified) },
-      redirectTo: getDashboardPathForRole(user.role),
+      user: { ...user, emailVerified: isEmailVerified },
+      redirectTo: user.mustChangePassword
+        ? "/change-password"
+        : getDashboardPathForRole(user.role),
     });
   } catch (error) {
     const message =

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search } from "lucide-react";
+import { Plus, Search } from "lucide-react";
 import type { UserDocument } from "@/lib/db/models";
 import {
   ACCOUNT_STATUSES,
@@ -49,6 +49,18 @@ export function UsersAdminClient({
   const [selectedRole, setSelectedRole] = React.useState<UserRole>("student");
   const [savingRole, setSavingRole] = React.useState(false);
 
+  const [createOpen, setCreateOpen] = React.useState(false);
+  const [newName, setNewName] = React.useState("");
+  const [newEmail, setNewEmail] = React.useState("");
+  const [newPhone, setNewPhone] = React.useState("");
+  const [newRole, setNewRole] = React.useState<UserRole>("admin_staff");
+  const [creating, setCreating] = React.useState(false);
+  const [createdResult, setCreatedResult] = React.useState<{
+    email: string;
+    temporaryPassword: string;
+    emailSent: boolean;
+  } | null>(null);
+
   const [statusTarget, setStatusTarget] = React.useState<{
     user: UserDocument;
     nextStatus: AccountStatus;
@@ -82,6 +94,51 @@ export function UsersAdminClient({
     const t = setTimeout(() => loadUsers(null), 150);
     return () => clearTimeout(t);
   }, [loadUsers]);
+
+  const handleCreateUser = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreating(true);
+    setCreatedResult(null);
+    try {
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: newName.trim(),
+          email: newEmail.trim(),
+          phone: newPhone.trim() || null,
+          role: newRole,
+          preferredLanguage: "es",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "No se pudo crear el usuario");
+      setCreatedResult({
+        email: data.user.email,
+        temporaryPassword: data.temporaryPassword,
+        emailSent: Boolean(data.emailSent),
+      });
+      notify({
+        tone: "success",
+        title: "Usuario creado",
+        message: data.emailSent
+          ? `Credenciales enviadas por correo a ${data.user.email}.`
+          : `Usuario creado. Comparte la contraseña temporal mostrada.`,
+      });
+      setNewName("");
+      setNewEmail("");
+      setNewPhone("");
+      loadUsers(null);
+    } catch (err) {
+      notify({
+        tone: "error",
+        title: "Error al crear usuario",
+        message: err instanceof Error ? err.message : "Error",
+      });
+    } finally {
+      setCreating(false);
+    }
+  };
 
   const handleRoleUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -219,14 +276,29 @@ export function UsersAdminClient({
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-eyebrow text-gold mb-1">People & Security</p>
-        <h1 className="font-display text-3xl font-medium text-charcoal">
-          Institutional Users
-        </h1>
-        <p className="mt-1 text-sm text-neutral-gray">
-          Manage platform accounts, role assignments, and account status controls.
-        </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-eyebrow text-gold mb-1">People & Security</p>
+          <h1 className="font-display text-3xl font-medium text-charcoal">
+            Institutional Users
+          </h1>
+          <p className="mt-1 text-sm text-neutral-gray">
+            Manage platform accounts, role assignments, and account status controls.
+          </p>
+        </div>
+        {canManageRoles && (
+          <Button
+            variant="gold"
+            size="sm"
+            leftIcon={<Plus className="h-4 w-4" />}
+            onClick={() => {
+              setCreatedResult(null);
+              setCreateOpen(true);
+            }}
+          >
+            Crear Usuario / Empleado
+          </Button>
+        )}
       </div>
 
       <Card padding="md">
@@ -298,6 +370,75 @@ export function UsersAdminClient({
           )}
         </div>
       )}
+
+      <Modal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        title="Crear Usuario / Empleado"
+        description="Se generará una contraseña temporal y se enviará por correo. El usuario deberá cambiarla al iniciar sesión."
+        size="md"
+      >
+        <form onSubmit={handleCreateUser} className="space-y-4">
+          {createdResult && (
+            <div className="rounded border border-border-gray bg-warm-ivory p-3 text-xs space-y-1">
+              <p className="font-semibold text-charcoal">
+                Cuenta creada ({createdResult.emailSent ? "Correo enviado ✅" : "Copiar credenciales"}):
+              </p>
+              <p>
+                <strong>Usuario:</strong> {createdResult.email}
+              </p>
+              <p>
+                <strong>Contraseña temporal:</strong>{" "}
+                <code>{createdResult.temporaryPassword}</code>
+              </p>
+            </div>
+          )}
+          <FormField label="Nombre completo" required>
+            <Input
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              required
+            />
+          </FormField>
+          <FormField label="Correo electrónico" required>
+            <Input
+              type="email"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              required
+            />
+          </FormField>
+          <FormField label="Teléfono (opcional)">
+            <Input
+              value={newPhone}
+              onChange={(e) => setNewPhone(e.target.value)}
+            />
+          </FormField>
+          <FormField label="Rol asignado" required>
+            <Select
+              value={newRole}
+              onChange={(e) => setNewRole(e.target.value as UserRole)}
+              options={OFFICIAL_ROLES.map((r) => ({
+                value: r,
+                label: `${ROLE_LABELS[r].es} (${ROLE_LABELS[r].en})`,
+              }))}
+            />
+          </FormField>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setCreateOpen(false)}
+            >
+              Cerrar
+            </Button>
+            <Button type="submit" variant="gold" size="sm" disabled={creating}>
+              {creating ? "Creando..." : "Crear y Enviar Correo"}
+            </Button>
+          </div>
+        </form>
+      </Modal>
 
       <Modal
         open={Boolean(roleTarget)}

@@ -1,13 +1,10 @@
-import { buildPageMetadata } from "@/config/seo";
-import { AuthPageView } from "@/components/public/AuthPageView";
+import { redirect } from "next/navigation";
 
-export const metadata = buildPageMetadata({
-  title: "Registro de Cuenta",
-  description:
-    "Crea tu cuenta académica en RENACER MUSIC ACADEMY para estudiantes y familias.",
-  path: "/register",
-});
-
-export default function RegisterPage() {
-  return <AuthPageView mode="register" />;
+/**
+ * Public self-registration is closed by institutional policy.
+ * Prospective students apply via Admissions (/admissions/apply); accounts are
+ * automatically provisioned with temporary credentials after approval & initial payment.
+ */
+export default function RegisterRedirectPage() {
+  redirect("/admissions/apply");
 }

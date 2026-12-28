@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { getServerEmailEnv, getServerSmsEnv } from "@/lib/env";
 
 type FetchFn = typeof fetch;
@@ -7,7 +8,10 @@ export function isValidE164Phone(phone: string): boolean {
 }
 
 /**
- * Server-side Email provider adapter (Resend REST API compatible).
+ * Server-side Email provider adapter.
+ * Priority:
+ *  1. Explicit override (used by tests) or Resend REST API (`EMAIL_PROVIDER_API_KEY`)
+ *  2. Google Gmail SMTP via App Password (`GMAIL_SMTP_USER` + `GMAIL_SMTP_APP_PASSWORD`)
  * Never exposes credentials to the browser and never claims delivery succeeded unless accepted.
  */
 export async function sendEmailViaProvider(params: {
@@ -26,6 +30,54 @@ export async function sendEmailViaProvider(params: {
   providerMessageId: string | null;
   error?: string;
 }> {
+  // 1. Google Gmail App Password SMTP (when no explicit Resend override is passed)
+  const gmailUser = (process.env.GMAIL_SMTP_USER ?? "").trim();
+  const gmailAppPassword = (process.env.GMAIL_SMTP_APP_PASSWORD ?? "")
+    .replace(/\s+/g, "")
+    .trim();
+
+  if (!params.apiKeyOverride && !params.fetchImpl && gmailUser && gmailAppPassword) {
+    try {
+      const transporter = nodemailer.createTransport({
+        host: "smtp.gmail.com",
+        port: 465,
+        secure: true,
+        auth: {
+          user: gmailUser,
+          pass: gmailAppPassword,
+        },
+      });
+      const fromAddress =
+        params.fromAddressOverride ||
+        process.env.EMAIL_FROM_ADDRESS ||
+        `Renacer Music Academy <${gmailUser}>`;
+
+      const info = await transporter.sendMail({
+        from: fromAddress,
+        to: params.to,
+        subject: params.subject,
+        text: params.textBody,
+        html: params.htmlBody,
+      });
+
+      return {
+        configured: true,
+        accepted: Boolean(info.messageId),
+        providerName: "gmail_smtp",
+        providerMessageId: info.messageId ?? null,
+      };
+    } catch (err) {
+      return {
+        configured: true,
+        accepted: false,
+        providerName: "gmail_smtp",
+        providerMessageId: null,
+        error: err instanceof Error ? err.message : "Gmail SMTP error",
+      };
+    }
+  }
+
+  // 2. Resend REST API
   const env = getServerEmailEnv();
   const apiKey = params.apiKeyOverride ?? env.config?.apiKey ?? "";
   const fromAddress = params.fromAddressOverride ?? env.config?.fromAddress ?? "";
@@ -36,7 +88,7 @@ export async function sendEmailViaProvider(params: {
       accepted: false,
       providerName: "resend",
       providerMessageId: null,
-      error: `Email provider is not configured (${env.missing.join(", ")})`,
+      error: `Email provider is not configured (${env.missing.join(", ")} or GMAIL_SMTP_USER/GMAIL_SMTP_APP_PASSWORD)`,
     };
   }
 

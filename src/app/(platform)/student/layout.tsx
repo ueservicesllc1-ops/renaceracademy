@@ -30,6 +30,9 @@ export default async function StudentLayout({
   if (access.status === "wrong_portal") {
     redirect(access.redirectTo);
   }
+  if (access.user.mustChangePassword) {
+    redirect("/change-password");
+  }
 
   return (
     <DashboardShell role="student" currentUser={access.user}>

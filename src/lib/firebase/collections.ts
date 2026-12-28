@@ -111,6 +111,10 @@ export const COLLECTIONS = {
   courseQuizzes: "courseQuizzes",
   quizAttempts: "quizAttempts",
 
+  // Phase 16 Academic Quality Assurance & Student Learning Excellence
+  studentLearningGoals: "studentLearningGoals",
+  academicInterventions: "academicInterventions",
+
   // Reserved Future Module Collections (Schema documented in docs/FIRESTORE_SCHEMA.md)
   assignments: "assignments",
   submissions: "submissions",

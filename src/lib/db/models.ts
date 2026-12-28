@@ -191,6 +191,13 @@ export const AUDIT_ACTIONS = [
   "settings.updated",
   "finance.adjustment",
   "academic.record_changed",
+  "learning_goal.created",
+  "learning_goal.updated",
+  "learning_goal.verified",
+  "intervention.opened",
+  "intervention.updated",
+  "intervention.resolved",
+  "academic_quality_policy.updated",
   "system.seeded",
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -209,6 +216,7 @@ export interface UserDocument {
   accountStatus: AccountStatus;
   preferredLanguage: "es" | "en";
   emailVerified: boolean;
+  mustChangePassword?: boolean;
   createdAt: string;
   updatedAt: string;
   lastLoginAt: string | null;

@@ -8,6 +8,7 @@ import {
   listApplicationStatusHistory,
 } from "@/lib/db/repositories/admissions-lifecycle.repository";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui";
+import { ApproveAndSendPaymentLinkCard } from "@/components/admin/ApproveAndSendPaymentLinkCard";
 
 export default async function AdminApplicationDetailPage({
   params,
@@ -48,6 +49,12 @@ export default async function AdminApplicationDetailPage({
           </Link>
         </div>
       </div>
+
+      <ApproveAndSendPaymentLinkCard
+        applicationId={app.id}
+        applicantEmail={app.email}
+        currentStatus={app.status}
+      />
 
       <Card>
         <div className="grid gap-4 text-sm md:grid-cols-3">

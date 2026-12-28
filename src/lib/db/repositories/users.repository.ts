@@ -27,6 +27,7 @@ function mapUserDoc(
     accountStatus: status,
     preferredLanguage: data.preferredLanguage === "en" ? "en" : "es",
     emailVerified: Boolean(data.emailVerified),
+    mustChangePassword: Boolean(data.mustChangePassword),
     createdAt: toIsoString(data.createdAt) ?? new Date().toISOString(),
     updatedAt: toIsoString(data.updatedAt) ?? new Date().toISOString(),
     lastLoginAt: toIsoString(data.lastLoginAt),

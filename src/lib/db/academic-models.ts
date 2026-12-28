@@ -175,10 +175,29 @@ export interface LessonDocument {
   updatedAt: string;
 }
 
+export const COMPETENCY_DOMAIN_TYPES = [
+  "theoretical",
+  "practical",
+  "integrated",
+] as const;
+export type CompetencyDomainType = (typeof COMPETENCY_DOMAIN_TYPES)[number];
+
+export const COMPETENCY_TARGET_STATES = [
+  "beginning",
+  "developing",
+  "competent",
+  "proficient",
+  "mastered",
+] as const;
+export type CompetencyTargetState = (typeof COMPETENCY_TARGET_STATES)[number];
+
 export interface CompetencyDocument {
   id: string;
   programId: string;
   academicLevelId: AcademicLevelId;
+  subjectId?: string | null;
+  domainType?: CompetencyDomainType;
+  targetAchievementState?: CompetencyTargetState;
   category: CompetencyCategory;
   title: string;
   description: string;
@@ -390,6 +409,9 @@ export const updateLessonSchema = createLessonSchema.partial();
 export const createCompetencySchema = z.object({
   programId: z.string().trim().min(1),
   academicLevelId: z.enum(OFFICIAL_ACADEMIC_LEVEL_IDS),
+  subjectId: z.string().trim().min(1).nullable().optional(),
+  domainType: z.enum(COMPETENCY_DOMAIN_TYPES).optional(),
+  targetAchievementState: z.enum(COMPETENCY_TARGET_STATES).optional(),
   category: z.enum(COMPETENCY_CATEGORIES),
   title: z.string().trim().min(3).max(160),
   description: z.string().trim().max(1000).optional().default(""),

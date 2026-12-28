@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerStripeEnv } from "@/lib/env";
 import { verifyStripeWebhookSignature } from "@/lib/finance/providers";
 import { processProviderWebhookPayment } from "@/lib/db/repositories/finance.repository";
+import { provisionStudentAfterAdmissionPayment } from "@/lib/admissions/admission-payment-provisioning";
 
 export async function POST(request: NextRequest) {
   const env = getServerStripeEnv();
@@ -37,7 +38,11 @@ export async function POST(request: NextRequest) {
           payment_intent?: string;
           amount_total?: number;
           payment_status?: string;
-          metadata?: { invoiceId?: string };
+          metadata?: {
+            invoiceId?: string;
+            flow?: string;
+            applicationId?: string;
+          };
         };
       };
     };
@@ -45,21 +50,40 @@ export async function POST(request: NextRequest) {
     if (
       event.type === "checkout.session.completed" &&
       event.data?.object?.payment_status === "paid" &&
-      event.data.object.metadata?.invoiceId &&
       typeof event.data.object.amount_total === "number"
     ) {
-      const outcome = await processProviderWebhookPayment({
-        provider: "stripe",
-        providerEventId: event.id,
-        eventType: event.type,
-        invoiceId: event.data.object.metadata.invoiceId,
-        amountCents: event.data.object.amount_total,
-        providerReference:
-          event.data.object.payment_intent ?? event.data.object.id ?? event.id,
-        providerMode: env.mode,
-      });
+      const meta = event.data.object.metadata ?? {};
 
-      return NextResponse.json({ received: true, ...outcome });
+      // Flow 1: Initial Admission Enrollment Payment -> Auto-provision Student Account + Email Temp Password
+      if (meta.flow === "admission_enrollment" && meta.applicationId) {
+        const origin =
+          process.env.NEXT_PUBLIC_SITE_URL || request.nextUrl.origin;
+        const provisioned = await provisionStudentAfterAdmissionPayment({
+          applicationId: meta.applicationId,
+          stripeEventId: event.id,
+          paymentIntentId:
+            event.data.object.payment_intent ?? event.data.object.id ?? event.id,
+          amountTotalCents: event.data.object.amount_total,
+          origin,
+        });
+        return NextResponse.json({ received: true, flow: "admission_enrollment", ...provisioned });
+      }
+
+      // Flow 2: Standard Student Invoice Payment
+      if (meta.invoiceId) {
+        const outcome = await processProviderWebhookPayment({
+          provider: "stripe",
+          providerEventId: event.id,
+          eventType: event.type,
+          invoiceId: meta.invoiceId,
+          amountCents: event.data.object.amount_total,
+          providerReference:
+            event.data.object.payment_intent ?? event.data.object.id ?? event.id,
+          providerMode: env.mode,
+        });
+
+        return NextResponse.json({ received: true, ...outcome });
+      }
     }
 
     return NextResponse.json({ received: true, ignored: true });

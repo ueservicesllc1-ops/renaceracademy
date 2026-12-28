@@ -406,10 +406,10 @@ export function AuthFormDemo({ mode }: { mode: "login" | "register" }) {
               ? "¿Nuevo en RENACER MUSIC ACADEMY?"
               : "New to RENACER MUSIC ACADEMY?"}{" "}
             <Link
-              href="/register"
+              href="/admissions/apply"
               className="font-semibold text-charcoal underline underline-offset-4 hover:text-gold"
             >
-              {t.common.register}
+              {isEs ? "Postular Ahora" : "Apply Now"}
             </Link>
           </>
         )}

@@ -4,6 +4,9 @@ import { getUserByUid } from "@/lib/db/repositories/users.repository";
 import { getStudentById } from "@/lib/db/repositories/students.repository";
 import { getParentByUserId } from "@/lib/db/repositories/parents.repository";
 import { getTeacherByUserId } from "@/lib/db/repositories/teachers.repository";
+import { getAdminAuth, getAdminDb } from "@/lib/firebase/admin";
+import { COLLECTIONS } from "@/lib/firebase/collections";
+import { nowTimestamp } from "@/lib/firebase/timestamps";
 import { verifyServerSession } from "./session";
 import {
   canRoleAccessPortal,
@@ -32,6 +35,19 @@ export async function getAuthenticatedUser(): Promise<UserDocument | null> {
   try {
     const profile = await getUserByUid(session.uid);
     if (!profile) return null;
+    if (!profile.emailVerified) {
+      const authUser = await getAdminAuth()
+        .getUser(session.uid)
+        .catch(() => null);
+      if (authUser?.emailVerified) {
+        profile.emailVerified = true;
+        await getAdminDb()
+          .collection(COLLECTIONS.users)
+          .doc(session.uid)
+          .update({ emailVerified: true, updatedAt: nowTimestamp() })
+          .catch(() => undefined);
+      }
+    }
     return profile;
   } catch {
     return null;
