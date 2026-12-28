@@ -1,0 +1,50 @@
+{
+  "name": "renacer-music-academy",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test:auth": "tsx --test tests/phase03-auth-and-security.test.ts",
+    "test:admin": "tsx --test tests/phase04-admin-modules.test.ts",
+    "test:academic": "tsx --test tests/phase05-academic-modules.test.ts",
+    "test:operations": "tsx --test tests/phase06-class-operations.test.ts",
+    "test:assessments": "tsx --test tests/phase07-assessments-and-progress.test.ts",
+    "test:lms": "tsx --test tests/phase08-lms-platform.test.ts",
+    "test:finance": "tsx --test tests/phase09-finance-and-billing.test.ts tests/phase09-1-hardening.test.ts",
+    "test:comms": "tsx --test tests/phase10-communications.test.ts tests/phase10-1-communications-completion.test.ts",
+    "test:admissions": "tsx --test tests/phase11-admissions-lifecycle.test.ts tests/phase11-1-admissions-hardening.test.ts",
+    "test:academic-ops": "tsx --test tests/phase12-academic-operations.test.ts",
+    "test:campus": "tsx --test tests/phase13-campus-lms.test.ts tests/phase13-1-campus-verification.test.ts",
+    "test:certificates": "tsx --test tests/phase14-certificates-transcripts.test.ts",
+    "test:portals": "tsx --test tests/phase15-portal-unification.test.ts",
+    "test:b2-proxy": "tsx --test tests/b2-proxy-railway.test.ts",
+    "test:browser": "tsx --test tests/browser/phase13-1-music-player.browser.test.ts",
+    "test": "tsx --test tests/phase03-auth-and-security.test.ts tests/phase04-admin-modules.test.ts tests/phase05-academic-modules.test.ts tests/phase06-class-operations.test.ts tests/phase07-assessments-and-progress.test.ts tests/phase08-lms-platform.test.ts tests/phase09-finance-and-billing.test.ts tests/phase09-1-hardening.test.ts tests/phase10-communications.test.ts tests/phase10-1-communications-completion.test.ts tests/phase11-admissions-lifecycle.test.ts tests/phase11-1-admissions-hardening.test.ts tests/phase12-academic-operations.test.ts tests/phase13-campus-lms.test.ts tests/phase13-1-campus-verification.test.ts tests/phase14-certificates-transcripts.test.ts tests/phase15-portal-unification.test.ts tests/b2-proxy-railway.test.ts",
+    "seed:dev": "tsx scripts/seed-dev.ts",
+    "provision:super-admin": "tsx scripts/provision-super-admin.ts"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
+    "lucide-react": "^0.511.0",
+    "next": "^15.3.2",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.7",
+    "@types/node": "^22.15.18",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.4",
+    "eslint": "^9.27.0",
+    "eslint-config-next": "^15.3.2",
+    "tailwindcss": "^4.1.7",
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.3"
+  }
+}

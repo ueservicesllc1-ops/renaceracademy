@@ -1,0 +1,121 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand Core Palette */
+  --color-charcoal: #171717;
+  --color-deep-black: #101010;
+  --color-gold: #C5A46D;
+  --color-gold-hover: #B3925B;
+  --color-gold-tint: #F5EFE3;
+  --color-ivory: #F7F5F0;
+  --color-white: #FFFFFF;
+  --color-neutral-gray: #777777;
+  --color-border-gray: #E7E5E0;
+
+  /* Refined Semantic Palette (Muted, Non-Neon) */
+  --color-success: #2F6B4F;
+  --color-success-bg: #EEF5F1;
+  --color-warning: #9A6B2F;
+  --color-warning-bg: #FBF5EC;
+  --color-error: #9E3B3B;
+  --color-error-bg: #FBF0F0;
+  --color-info: #3B5B78;
+  --color-info-bg: #EFF4F8;
+
+  /* Typography */
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@theme inline {
+  --color-charcoal: var(--color-charcoal);
+  --color-deep-black: var(--color-deep-black);
+  --color-gold: var(--color-gold);
+  --color-gold-hover: var(--color-gold-hover);
+  --color-gold-tint: var(--color-gold-tint);
+  --color-ivory: var(--color-ivory);
+  --color-neutral-gray: var(--color-neutral-gray);
+  --color-border-gray: var(--color-border-gray);
+
+  --color-success: var(--color-success);
+  --color-success-bg: var(--color-success-bg);
+  --color-warning: var(--color-warning);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-error: var(--color-error);
+  --color-error-bg: var(--color-error-bg);
+  --color-info: var(--color-info);
+  --color-info-bg: var(--color-info-bg);
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: var(--color-gold-tint);
+    color: var(--color-deep-black);
+  }
+}
+
+/* Typography Utility Classes */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.text-display-xl {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.08;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.text-page-heading {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1.14;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.text-section-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.text-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}

@@ -1,0 +1,772 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // Helper Functions — Role, Account Status, and Relationship Validation
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userRole() {
+      return isSignedIn() && request.auth.token.role is string
+        ? request.auth.token.role
+        : '';
+    }
+
+    function accountStatus() {
+      return isSignedIn() && request.auth.token.accountStatus is string
+        ? request.auth.token.accountStatus
+        : 'active';
+    }
+
+    function isAccountActive() {
+      return isSignedIn() && (accountStatus() == 'active' || accountStatus() == 'pending');
+    }
+
+    function isSuperAdmin() {
+      return isAccountActive() && userRole() == 'super_admin';
+    }
+
+    function isGeneralDirector() {
+      return isAccountActive() && userRole() == 'general_director';
+    }
+
+    function isAcademicDirector() {
+      return isAccountActive() && userRole() == 'academic_director';
+    }
+
+    function isAdminStaff() {
+      return isAccountActive() && userRole() == 'admin_staff';
+    }
+
+    function isAcademicCoordinator() {
+      return isAccountActive() && userRole() == 'academic_coordinator';
+    }
+
+    function isAnyAdmin() {
+      return isSuperAdmin()
+        || isGeneralDirector()
+        || isAcademicDirector()
+        || isAdminStaff()
+        || isAcademicCoordinator();
+    }
+
+    function isAcademicLeadership() {
+      return isSuperAdmin()
+        || isGeneralDirector()
+        || isAcademicDirector()
+        || isAcademicCoordinator();
+    }
+
+    function isFinanceAuthorized() {
+      return isSuperAdmin() || isGeneralDirector();
+    }
+
+    function isTeacher() {
+      return isAccountActive() && userRole() == 'teacher';
+    }
+
+    function isStudent() {
+      return isAccountActive() && userRole() == 'student';
+    }
+
+    function isParent() {
+      return isAccountActive() && userRole() == 'parent';
+    }
+
+    function isOwner(uid) {
+      return isAccountActive() && request.auth.uid == uid;
+    }
+
+    function isParentLinkedToStudent(studentId) {
+      return isParent()
+        && exists(/databases/$(database)/documents/parents/$(request.auth.uid))
+        && studentId in get(/databases/$(database)/documents/parents/$(request.auth.uid)).data.linkedStudentIds;
+    }
+
+    function isTeacherAssignedToStudent(studentId) {
+      return isTeacher()
+        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid))
+        && studentId in get(/databases/$(database)/documents/teachers/$(request.auth.uid)).data.assignedStudentIds;
+    }
+
+    function validSelfUserUpdate() {
+      let allowedKeys = ['fullName', 'phone', 'photoURL', 'preferredLanguage', 'updatedAt'];
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(allowedKeys)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.accountStatus == resource.data.accountStatus
+        && request.resource.data.email == resource.data.email;
+    }
+
+    // =========================================================================
+    // 1. users Collection
+    // =========================================================================
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAnyAdmin();
+
+      // User creation is performed via trusted server-side registration API.
+      // Only super_admin may create directly via client if needed.
+      allow create: if isSuperAdmin();
+
+      // Self-updates strictly forbid role/status/uid/email escalation.
+      // Privileged role changes are restricted to super_admin (via server Admin SDK).
+      allow update: if (isOwner(uid) && validSelfUserUpdate())
+        || isSuperAdmin()
+        || (isGeneralDirector()
+            && request.resource.data.role == resource.data.role);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 2. students Collection
+    // =========================================================================
+    match /students/{studentId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.userId == request.auth.uid)
+        || isParentLinkedToStudent(studentId)
+        || isTeacherAssignedToStudent(studentId);
+
+      allow create, update: if isSuperAdmin()
+        || isGeneralDirector()
+        || isAcademicDirector()
+        || isAdminStaff();
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 3. teachers Collection
+    // =========================================================================
+    match /teachers/{teacherId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.userId == request.auth.uid);
+
+      allow create, update: if isSuperAdmin()
+        || isGeneralDirector()
+        || isAcademicDirector();
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 4. parents Collection
+    // =========================================================================
+    match /parents/{parentId} {
+      allow read: if isAnyAdmin()
+        || (isParent() && resource.data.userId == request.auth.uid);
+
+      allow create, update: if isSuperAdmin()
+        || isGeneralDirector()
+        || isAdminStaff();
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 5. Public Academic Catalog (departments, programs, academicLevels)
+    // =========================================================================
+    match /departments/{departmentId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isGeneralDirector() || isAcademicDirector();
+    }
+
+    match /academicLevels/{levelId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isGeneralDirector() || isAcademicDirector();
+    }
+
+    match /programs/{programId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isGeneralDirector() || isAcademicDirector();
+    }
+
+    match /institutionConfig/{docId} {
+      allow read: if true;
+      allow write: if isSuperAdmin() || isGeneralDirector();
+    }
+
+    match /admissions/{admissionId} {
+      allow read: if isAnyAdmin();
+      allow create, update: if isSuperAdmin()
+        || isGeneralDirector()
+        || isAcademicDirector()
+        || isAdminStaff();
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 6. enrollments Collection
+    // =========================================================================
+    match /enrollments/{enrollmentId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId)
+        || isTeacherAssignedToStudent(resource.data.studentId);
+
+      // Payment status confirmation and enrollment activation are restricted
+      // to authorized administrative workflows.
+      allow create, update: if isSuperAdmin()
+        || isGeneralDirector()
+        || (isAcademicDirector()
+            && request.resource.data.paymentStatus == resource.data.paymentStatus)
+        || (isAdminStaff()
+            && request.resource.data.paymentStatus == resource.data.paymentStatus);
+
+      allow delete: if isSuperAdmin();
+    }
+
+    // =========================================================================
+    // 7. Phase 05 Academic & Curriculum Collections
+    // =========================================================================
+    match /academicPeriods/{periodId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if isSuperAdmin() || isGeneralDirector() || isAcademicDirector();
+    }
+
+    match /curriculum/{docId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.status == 'published')
+        || (isStudent() && resource.data.status == 'published');
+      allow write: if isAcademicLeadership();
+    }
+
+    match /curriculumVersions/{docId} {
+      // Published curriculum versions are strictly immutable historical snapshots
+      allow read: if isAnyAdmin() || isTeacher();
+      allow create: if isSuperAdmin() || isGeneralDirector() || isAcademicDirector();
+      allow update, delete: if false;
+    }
+
+    match /subjects/{subjectId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /units/{unitId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /topics/{topicId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /lessons/{lessonId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.status == 'published');
+      allow write: if isAcademicLeadership();
+    }
+
+    match /competencies/{competencyId} {
+      allow read: if isAnyAdmin() || isTeacher() || isStudent();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /academicResources/{resourceId} {
+      allow read: if isAnyAdmin()
+        || resource.data.visibility == 'public'
+        || (isTeacher() && resource.data.visibility in ['public', 'authenticated_students', 'enrolled_students', 'assigned_teachers'])
+        || (isStudent() && resource.data.visibility in ['public', 'authenticated_students']);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /courses/{docId} {
+      // Unpublished courses are hidden from students; parents have no default LMS course access
+      allow read: if isAnyAdmin()
+        || (isTeacher() && (resource.data.instructorId == request.auth.uid || resource.data.status == 'published'))
+        || (isStudent() && resource.data.status == 'published');
+      allow write: if isAcademicLeadership();
+    }
+
+    match /courseModules/{moduleId} {
+      allow read: if isAnyAdmin()
+        || isTeacher()
+        || (isStudent() && resource.data.status == 'published');
+      allow write: if isAcademicLeadership();
+    }
+
+    match /courseLessons/{lessonId} {
+      allow read: if isAnyAdmin()
+        || isTeacher()
+        || (isStudent() && resource.data.status == 'published');
+      allow write: if isAcademicLeadership();
+    }
+
+    match /courseAccessAssignments/{assignId} {
+      allow read: if isAnyAdmin()
+        || isTeacher()
+        || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /courseAccessRequests/{requestId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /studentCourseProgress/{progressId} {
+      // Students may read only their own progress; writes go through trusted server endpoints
+      allow read: if isAnyAdmin()
+        || isTeacher()
+        || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /studentLessonProgress/{progressId} {
+      allow read: if isAnyAdmin()
+        || isTeacher()
+        || (isStudent() && resource.data.studentId == request.auth.uid);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /courseActivityEvents/{eventId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow create: if isAcademicLeadership();
+      allow update, delete: if false;
+    }
+
+    // =========================================================================
+    // 7b. Phase 06 Class Operations, Scheduling & Attendance
+    // =========================================================================
+    match /classGroups/{classId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid)
+        || isStudent();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /classAssignments/{assignmentId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId)
+        || isTeacherAssignedToStudent(resource.data.studentId);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /classrooms/{roomId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /schedules/{scheduleId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid)
+        || isStudent()
+        || isParent();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /classSessions/{sessionId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid)
+        || isStudent()
+        || isParent();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /attendance/{attendanceId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid)
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /notifications/{notifId} {
+      allow read: if isAccountActive() && resource.data.recipientUid == request.auth.uid;
+      allow update: if isAccountActive()
+        && resource.data.recipientUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow create, delete: if false;
+    }
+
+    // =========================================================================
+    // 7c. Phase 07 Assessments, Grading, Competencies & Student Progress
+    // =========================================================================
+    match /assessments/{assessmentId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && (resource.data.teacherId == request.auth.uid || resource.data.status in ['published', 'open', 'closed', 'completed']))
+        || (isStudent() && resource.data.status in ['published', 'open', 'closed', 'completed']);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /assessmentRubrics/{rubricId} {
+      allow read: if isAnyAdmin() || isTeacher() || isStudent();
+      allow write: if isAcademicLeadership();
+    }
+
+    match /assessmentSubmissions/{submissionId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || (isTeacher() && isTeacherAssignedToStudent(resource.data.studentId));
+      allow write: if isAcademicLeadership();
+    }
+
+    match /assessmentResults/{resultId} {
+      // Unpublished grades and private teacher notes are strictly hidden from students & parents
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid)
+        || (isStudent() && resource.data.studentId == request.auth.uid && resource.data.status == 'published')
+        || (isParentLinkedToStudent(resource.data.studentId) && resource.data.status == 'published');
+      allow write: if isAcademicLeadership();
+    }
+
+    match /gradebookRecords/{recordId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.teacherId == request.auth.uid);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /studentCompetencyProgress/{entryId} {
+      // Historical competency evaluations are append-only immutable records
+      allow read: if isAnyAdmin()
+        || (isTeacher() && isTeacherAssignedToStudent(resource.data.studentId))
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow create: if isAcademicLeadership();
+      allow update, delete: if false;
+    }
+
+    match /academicProgressSnapshots/{snapshotId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && isTeacherAssignedToStudent(resource.data.studentId))
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if isAcademicLeadership();
+    }
+
+    match /academicProgressionRequests/{requestId} {
+      // Only academic leadership (super_admin, general_director, academic_director) may approve
+      allow read: if isAnyAdmin()
+        || (isTeacher() && resource.data.requestedByUid == request.auth.uid)
+        || (isStudent() && resource.data.studentId == request.auth.uid && resource.data.status in ['approved', 'rejected']);
+      allow create: if isAcademicLeadership();
+      allow update: if isSuperAdmin() || isGeneralDirector() || isAcademicDirector();
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // 8. Phase 09 Financial Collections (Strict Server-Only Ledger Protection)
+    // =========================================================================
+    match /tuitionPlans/{planId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /billingAccounts/{studentId} {
+      allow read: if isFinanceAuthorized()
+        || isAdminStaff()
+        || (isStudent() && studentId == request.auth.uid)
+        || isParentLinkedToStudent(studentId);
+      allow write: if false;
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if isFinanceAuthorized()
+        || isAdminStaff()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /invoiceItems/{itemId} {
+      allow read: if isFinanceAuthorized() || isAdminStaff();
+      allow write: if false;
+    }
+
+    match /payments/{paymentId} {
+      // Immutable financial ledger — never writable by clients
+      allow read: if isFinanceAuthorized()
+        || isAdminStaff()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /paymentSubmissions/{subId} {
+      allow read: if isFinanceAuthorized()
+        || isAdminStaff()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /paymentEvents/{eventId} {
+      allow read: if isFinanceAuthorized();
+      allow write: if false;
+    }
+
+    match /refunds/{refundId} {
+      allow read: if isFinanceAuthorized()
+        || isAdminStaff()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /financialAdjustments/{adjId} {
+      allow read: if isFinanceAuthorized();
+      allow write: if false;
+    }
+
+    match /discounts/{discountId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /scholarships/{scholarshipId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /studentDiscountAssignments/{assignId} {
+      allow read: if isFinanceAuthorized()
+        || isAdminStaff()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /billingSchedules/{scheduleId} {
+      allow read: if isFinanceAuthorized()
+        || isAdminStaff()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /billingRuns/{runId} {
+      allow read: if isFinanceAuthorized() || isAdminStaff();
+      allow write: if false;
+    }
+
+    match /financialSettings/{docId} {
+      allow read: if isFinanceAuthorized() || isAdminStaff();
+      allow write: if false;
+    }
+
+    match /subscriptions/{subId} {
+      allow read: if isFinanceAuthorized()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 8b. Phase 10 Communications, Announcements & Internal Messaging
+    // =========================================================================
+    match /announcements/{annId} {
+      // Published announcements are filtered server-side by audience targeting
+      allow read: if isAnyAdmin()
+        || (isAccountActive() && resource.data.status == 'published');
+      allow write: if false;
+    }
+
+    match /conversations/{convId} {
+      allow read: if isAnyAdmin()
+        || (isAccountActive() && request.auth.uid in resource.data.participantUids);
+      allow write: if false;
+    }
+
+    match /conversationParticipants/{partId} {
+      allow read: if isAnyAdmin()
+        || (isAccountActive() && resource.data.userId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /messages/{msgId} {
+      allow read: if isAnyAdmin()
+        || (isAccountActive() && request.auth.uid in resource.data.participantUids);
+      allow write: if false;
+    }
+
+    match /notificationPreferences/{uid} {
+      allow read: if isOwner(uid) || isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /notificationTemplates/{tplId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /notificationDeliveryEvents/{evtId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /notificationJobs/{jobId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 8c. Phase 11 Admissions, Lifecycle, Guardians & Onboarding
+    // =========================================================================
+    match /admissionDocuments/{docId} {
+      // Sensitive applicant identity & guardian documents: authorized admins only
+      allow read: if isSuperAdmin() || isGeneralDirector() || isAcademicDirector() || isAdminStaff();
+      allow write: if false;
+    }
+
+    match /admissionReviews/{revId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /admissionInterviews/{intId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if false;
+    }
+
+    match /admissionAuditions/{audId} {
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if false;
+    }
+
+    match /admissionStatusHistory/{histId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /enrollmentHistory/{histId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /studentLifecycleEvents/{evtId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /guardianRelationships/{relId} {
+      allow read: if isAnyAdmin()
+        || (isParent() && resource.data.guardianUserId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /studentOnboarding/{studentId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && studentId == request.auth.uid)
+        || isParentLinkedToStudent(studentId);
+      allow write: if false;
+    }
+
+    match /admissionsSettings/{docId} {
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 8b. Phase 12 Academic Operations & Class Management (Server-Only Writes)
+    // =========================================================================
+    match /academicPolicies/{policyId} {
+      allow read: if isAccountActive();
+      allow write: if false;
+    }
+
+    match /academicCalendarEvents/{eventId} {
+      allow read: if isAccountActive();
+      allow write: if false;
+    }
+
+    match /teacherAvailability/{teacherId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && teacherId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /substituteAssignments/{subId} {
+      allow read: if isAnyAdmin()
+        || (isTeacher() && (resource.data.originalTeacherId == request.auth.uid || resource.data.substituteTeacherId == request.auth.uid));
+      allow write: if false;
+    }
+
+    match /classWaitlists/{waitId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /makeupRequests/{reqId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    match /practiceLogs/{logId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId)
+        || (isTeacher() && isTeacherAssignedToStudent(resource.data.studentId));
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 8c. Phase 13 Renacer Music Campus (LMS) — Server-Only Writes
+    // =========================================================================
+    match /mediaAssets/{assetId} {
+      // Storage keys are never exposed directly to clients; all student/teacher access goes via authorized APIs
+      allow read: if isAnyAdmin();
+      allow write: if false;
+    }
+
+    match /courseUnits/{unitId} {
+      allow read: if isAnyAdmin()
+        || isTeacher()
+        || (isStudent() && resource.data.status == 'published');
+      allow write: if false;
+    }
+
+    match /courseQuizzes/{quizId} {
+      // Students fetch sanitized quizzes (without answer keys) via server API only
+      allow read: if isAnyAdmin() || isTeacher();
+      allow write: if false;
+    }
+
+    match /quizAttempts/{attemptId} {
+      allow read: if isAnyAdmin()
+        || isTeacher()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 8d. Phase 14 Institutional Certificates & Credentials (Server-Only Writes)
+    // =========================================================================
+    match /certificates/{certId} {
+      allow read: if isAnyAdmin()
+        || (isStudent() && resource.data.studentId == request.auth.uid)
+        || isParentLinkedToStudent(resource.data.studentId);
+      allow write: if false;
+    }
+
+    // =========================================================================
+    // 9. auditLogs Collection (Append-Only via Trusted Server Admin SDK)
+    // =========================================================================
+    match /auditLogs/{logId} {
+      allow read: if isSuperAdmin() || isGeneralDirector();
+      allow create, update, delete: if false;
+    }
+
+    // =========================================================================
+    // 10. Default Deny All Other Paths
+    // =========================================================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
