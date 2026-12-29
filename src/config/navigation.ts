@@ -453,6 +453,7 @@ export const ROLE_PORTALS: Record<PlatformRole, RolePortalConfig> = {
     },
     navigation: [
       { label: "Overview", href: "/teacher", icon: "LayoutDashboard", description: "Daily teaching schedule, active classes, and recent sessions." },
+      { label: "Guía del Maestro", href: "/teacher/teaching-guide", icon: "BookOpen", description: "Manual paso a paso por programa y nivel con ejercicios, correcciones y tareas." },
       { label: "My Classes", href: "/teacher/classes", icon: "BookOpen", description: "Assigned class groups, rosters, and curriculum." },
       { label: "My Schedule", href: "/teacher/schedule", icon: "Calendar", description: "Weekly teaching calendar across in-person and online studios." },
       { label: "My Availability", href: "/teacher/availability", icon: "Clock", description: "Declare weekly teaching windows and blocked time-off dates." },

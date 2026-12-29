@@ -208,7 +208,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-ivory text-charcoal">
+    <div className="flex min-h-screen w-full overflow-x-clip bg-ivory text-charcoal">
       {/* Desktop Persistent Sidebar */}
       <aside
         className={cn(
@@ -328,7 +328,7 @@ export function DashboardShell({
               </button>
 
               {notifOpen && (
-                <div className="absolute right-0 mt-2 w-72 rounded-[2px] border border-border-gray bg-white p-4 shadow-sm">
+                <div className="absolute right-0 mt-2 w-[min(18rem,calc(100vw-2rem))] rounded-[2px] border border-border-gray bg-white p-4 shadow-sm">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-charcoal mb-2">
                     Notifications
                   </p>
@@ -391,7 +391,7 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+        <main className="min-w-0 flex-1 p-3.5 sm:p-6 lg:p-8">
           <div className="mx-auto max-w-7xl space-y-6">
             {!currentUser.emailVerified && (
               <Alert variant="warning" title="Email Verification Pending">

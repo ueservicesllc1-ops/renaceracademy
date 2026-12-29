@@ -39,8 +39,13 @@ export function ProgramDetailView({ slug }: { slug: ProgramMediaSlug }) {
               </p>
 
               <div className="mt-6 flex flex-wrap gap-2">
-                <Badge variant="gold">{t.common.inPerson}</Badge>
-                <Badge variant="gold">{t.common.online}</Badge>
+                <Badge variant="gold">$100 / {locale === "es" ? "mes" : "month"}</Badge>
+                <Badge variant="dark" className="border-ivory/25">
+                  {t.common.inPerson} · Paterson, NJ
+                </Badge>
+                <Badge variant="dark" className="border-ivory/25">
+                  {t.common.online}
+                </Badge>
                 <Badge variant="dark" className="border-ivory/25">
                   {program.audience}
                 </Badge>
@@ -48,8 +53,8 @@ export function ProgramDetailView({ slug }: { slug: ProgramMediaSlug }) {
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
                 <Link
-                  href="/admissions"
-                  className="inline-flex h-12 items-center justify-center rounded-[2px] border border-gold bg-gold px-7 text-xs font-semibold uppercase tracking-[0.14em] text-deep-black transition-colors hover:bg-gold-hover"
+                  href="/admissions/apply"
+                  className="inline-flex h-12 items-center justify-center rounded-[2px] border border-[#E50914] bg-[#E50914] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#C40812]"
                 >
                   {t.programDetail.applyCta}
                 </Link>
@@ -223,12 +228,15 @@ export function ProgramDetailView({ slug }: { slug: ProgramMediaSlug }) {
             </h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Card padding="md">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-gold">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#E50914]">
                   <MapPin className="h-4 w-4" />
-                  <span>{t.common.inPerson}</span>
+                  <span>{t.common.inPerson} · Paterson, NJ</span>
                 </div>
                 <p className="mt-3 text-sm leading-relaxed text-neutral-gray">
                   {program.inPersonDetails}
+                </p>
+                <p className="mt-2 text-xs font-medium text-charcoal">
+                  Iglesia Nuevo Nacimiento &apos;New Birth&apos; · 316 Totowa Ave, Paterson, NJ 07502
                 </p>
               </Card>
               <Card padding="md">
@@ -291,8 +299,8 @@ export function ProgramDetailView({ slug }: { slug: ProgramMediaSlug }) {
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
-                href="/admissions"
-                className="inline-flex h-11 items-center justify-center rounded-[2px] border border-gold bg-gold px-7 text-xs font-semibold uppercase tracking-[0.14em] text-deep-black hover:bg-gold-hover"
+                href="/admissions/apply"
+                className="inline-flex h-11 items-center justify-center rounded-[2px] border border-[#E50914] bg-[#E50914] px-7 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#C40812]"
               >
                 {t.common.applyNow}
               </Link>

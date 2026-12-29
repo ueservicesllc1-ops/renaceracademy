@@ -24,19 +24,19 @@ export function BrandLogo({
       title: "text-base tracking-[0.22em]",
       subtitle: "text-[9px] tracking-[0.26em]",
       iconBox: "h-8 w-8 text-sm",
-      imgHeight: "h-7",
+      imgHeight: "h-7 sm:h-9 md:h-10",
     },
     md: {
       title: "text-lg sm:text-xl tracking-[0.24em]",
       subtitle: "text-[10px] tracking-[0.28em]",
       iconBox: "h-9 w-9 text-base",
-      imgHeight: "h-9",
+      imgHeight: "h-11 sm:h-12",
     },
     lg: {
       title: "text-2xl sm:text-3xl tracking-[0.26em]",
       subtitle: "text-[11px] tracking-[0.32em]",
       iconBox: "h-12 w-12 text-xl",
-      imgHeight: "h-12",
+      imgHeight: "h-14 sm:h-16",
     },
   }[size];
 

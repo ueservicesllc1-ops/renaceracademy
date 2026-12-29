@@ -96,8 +96,10 @@ export function PublicHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border-gray bg-white/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <BrandLogo variant="primary" href="/" size="sm" />
+      <div className="mx-auto flex h-16 sm:h-20 max-w-7xl items-center justify-between gap-2 sm:gap-3 px-3 sm:px-6 lg:px-8">
+        <div className="min-w-0 shrink">
+          <BrandLogo variant="primary" href="/" size="sm" />
+        </div>
 
         {/* Desktop Navigation */}
         <nav
@@ -117,7 +119,7 @@ export function PublicHeader() {
             {pathname === "/" && (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-0.5 bg-gold"
+                className="absolute inset-x-0 bottom-0 h-0.5 bg-[#E50914]"
               />
             )}
           </Link>
@@ -135,7 +137,7 @@ export function PublicHeader() {
             {pathname === "/about" && (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-0.5 bg-gold"
+                className="absolute inset-x-0 bottom-0 h-0.5 bg-[#E50914]"
               />
             )}
           </Link>
@@ -158,7 +160,7 @@ export function PublicHeader() {
               <ChevronDown
                 className={cn(
                   "h-3.5 w-3.5 transition-transform duration-150",
-                  programsOpen && "rotate-180 text-gold"
+                  programsOpen && "rotate-180 text-[#E50914]"
                 )}
               />
             </button>
@@ -173,7 +175,7 @@ export function PublicHeader() {
                   role="menuitem"
                   className="block border-b border-border-gray px-3 py-2.5 transition-colors hover:bg-ivory"
                 >
-                  <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-gold">
+                  <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#E50914]">
                     {t.common.allPrograms}
                   </span>
                   <span className="mt-0.5 block text-xs text-neutral-gray">
@@ -221,7 +223,7 @@ export function PublicHeader() {
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-0.5 bg-gold"
+                    className="absolute inset-x-0 bottom-0 h-0.5 bg-[#E50914]"
                   />
                 )}
               </Link>
@@ -234,13 +236,13 @@ export function PublicHeader() {
           {renderLanguageToggle()}
           <Link
             href="/login"
-            className="px-2 py-2 text-xs font-medium text-charcoal transition-colors hover:text-gold whitespace-nowrap"
+            className="px-2 py-2 text-xs font-medium text-charcoal transition-colors hover:text-[#E50914] whitespace-nowrap"
           >
             {t.common.login}
           </Link>
           <Link
-            href="/admissions"
-            className="inline-flex h-9 items-center justify-center rounded-[2px] border border-charcoal bg-charcoal px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-deep-black whitespace-nowrap"
+            href="/admissions/apply"
+            className="inline-flex h-9 items-center justify-center rounded-[2px] border border-[#E50914] bg-[#E50914] px-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#C40812] hover:border-[#C40812] whitespace-nowrap"
           >
             {t.common.applyNow}
           </Link>
@@ -348,8 +350,8 @@ export function PublicHeader() {
                 {t.common.login}
               </Link>
               <Link
-                href="/admissions"
-                className="inline-flex h-10 flex-1 items-center justify-center rounded-[2px] bg-charcoal text-xs font-semibold uppercase tracking-[0.12em] text-white"
+                href="/admissions/apply"
+                className="inline-flex h-10 flex-1 items-center justify-center rounded-[2px] bg-[#E50914] text-xs font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#C40812]"
               >
                 {t.common.applyNow}
               </Link>

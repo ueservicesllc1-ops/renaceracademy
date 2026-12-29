@@ -20,13 +20,11 @@ export function PublicFooter() {
             <p className="text-sm leading-relaxed text-ivory/75 max-w-sm">
               {t.footer.description}
             </p>
-            <p className="text-xs italic text-gold/90">
+            <p className="text-xs italic text-[#E50914]">
               {locale === "es" ? BRAND.tagline.es : BRAND.tagline.en}
             </p>
-            <div className="pt-2 space-y-1 text-xs text-ivory/65">
-              <p>{t.common.location}</p>
+            <div className="pt-2 space-y-1 text-xs text-ivory/75">
               <p>{BRAND.placeholders.address}</p>
-              <p>{BRAND.placeholders.phone}</p>
               <p>{BRAND.placeholders.email}</p>
             </div>
           </div>
@@ -142,9 +140,9 @@ export function PublicFooter() {
                 {BRAND.placeholders.social.map((item) => (
                   <span
                     key={item.label}
-                    className="border border-charcoal px-2.5 py-1 text-ivory/70"
+                    className="border border-charcoal px-2.5 py-1 text-ivory/75"
                   >
-                    {item.label} [Placeholder]
+                    {item.label}
                   </span>
                 ))}
               </div>
@@ -157,9 +155,15 @@ export function PublicFooter() {
             © {new Date().getFullYear()} {BRAND.name}. {t.footer.rights}
           </p>
           <div className="flex flex-wrap gap-5">
-            <span>{t.footer.privacy}</span>
-            <span>{t.footer.terms}</span>
-            <span>{t.footer.accessibility}</span>
+            <Link href="/privacy" className="hover:text-white transition-colors">
+              {t.footer.privacy}
+            </Link>
+            <Link href="/terms" className="hover:text-white transition-colors">
+              {t.footer.terms}
+            </Link>
+            <Link href="/accessibility" className="hover:text-white transition-colors">
+              {t.footer.accessibility}
+            </Link>
           </div>
         </div>
       </div>

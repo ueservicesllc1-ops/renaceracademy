@@ -1,8 +1,7 @@
 /**
  * Centralized Brand Asset Manifest
  * --------------------------------
- * Replace any `assetSrc` value with an approved production SVG/PNG path in
- * `/public/brand/` to swap brand marks globally without modifying application components.
+ * Official RENACER MUSIC ACADEMY logo assets (transparent dark & light PNGs).
  */
 
 export type BrandLogoVariant =
@@ -16,7 +15,6 @@ export type BrandLogoVariant =
 export interface BrandAssetEntry {
   variant: BrandLogoVariant;
   label: string;
-  /** Optional static asset path; when null, the typographic treatment renders. */
   assetSrc: string | null;
   status: "temporary-typographic" | "placeholder-svg" | "approved";
   recommendedDimensions: string;
@@ -26,16 +24,16 @@ export const BRAND_ASSETS: Record<BrandLogoVariant, BrandAssetEntry> = {
   primary: {
     variant: "primary",
     label: "Primary Wordmark",
-    assetSrc: null,
-    status: "temporary-typographic",
-    recommendedDimensions: "320 × 64 px (SVG)",
+    assetSrc: "/brand/renacer-logo-dark.png",
+    status: "approved",
+    recommendedDimensions: "320 × 96 px (PNG)",
   },
   secondary: {
     variant: "secondary",
     label: "Secondary Stacked Lockup",
-    assetSrc: null,
-    status: "temporary-typographic",
-    recommendedDimensions: "240 × 96 px (SVG)",
+    assetSrc: "/brand/renacer-logo-dark.png",
+    status: "approved",
+    recommendedDimensions: "320 × 96 px (PNG)",
   },
   icon: {
     variant: "icon",
@@ -47,23 +45,23 @@ export const BRAND_ASSETS: Record<BrandLogoVariant, BrandAssetEntry> = {
   light: {
     variant: "light",
     label: "Light Wordmark (for Dark Surfaces)",
-    assetSrc: null,
-    status: "temporary-typographic",
-    recommendedDimensions: "320 × 64 px (SVG)",
+    assetSrc: "/brand/renacer-logo-light.png",
+    status: "approved",
+    recommendedDimensions: "320 × 96 px (PNG)",
   },
   dark: {
     variant: "dark",
     label: "Dark Wordmark (for Light Surfaces)",
-    assetSrc: null,
-    status: "temporary-typographic",
-    recommendedDimensions: "320 × 64 px (SVG)",
+    assetSrc: "/brand/renacer-logo-dark.png",
+    status: "approved",
+    recommendedDimensions: "320 × 96 px (PNG)",
   },
   social: {
     variant: "social",
     label: "Social Media Emblem",
-    assetSrc: "/brand/social-logo.svg",
-    status: "placeholder-svg",
-    recommendedDimensions: "1080 × 1080 px (PNG/SVG)",
+    assetSrc: "/brand/renacer-logo.png",
+    status: "approved",
+    recommendedDimensions: "1080 × 1080 px (PNG)",
   },
 };
 

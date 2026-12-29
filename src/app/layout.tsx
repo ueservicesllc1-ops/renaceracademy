@@ -1,10 +1,17 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { BRAND } from "@/config/brand";
 import { SITE_URL } from "@/config/seo";
 import { NotificationProvider } from "@/components/ui/NotificationToast";
 import { LanguageProvider } from "@/i18n/LanguageContext";
 import { StructuredData } from "@/components/seo/StructuredData";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#0A0A0A",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

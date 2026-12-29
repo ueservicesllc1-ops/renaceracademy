@@ -2,7 +2,7 @@
 
 import { CheckCircle2 } from "lucide-react";
 import { useLanguage } from "@/i18n/LanguageContext";
-import { AdmissionsFormDemo } from "@/components/public/AdmissionsFormDemo";
+import { PublicApplicationFormClient } from "@/components/admissions/PublicApplicationFormClient";
 import { Badge, Card, PageHeader, SectionHeader } from "@/components/ui";
 
 export function AdmissionsPageView() {
@@ -52,7 +52,7 @@ export function AdmissionsPageView() {
               <h2 className="font-display text-2xl font-medium text-charcoal mb-5">
                 {t.admissions.formTitle}
               </h2>
-              <AdmissionsFormDemo />
+              <PublicApplicationFormClient />
             </Card>
           </div>
 

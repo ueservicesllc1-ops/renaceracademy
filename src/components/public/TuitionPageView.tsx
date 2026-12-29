@@ -105,11 +105,11 @@ export function TuitionPageView() {
 
                   <div className="mt-6">
                     <Link
-                      href="/admissions"
+                      href="/admissions/apply"
                       className={`inline-flex h-10 w-full items-center justify-center rounded-[2px] text-xs font-semibold uppercase tracking-[0.12em] transition-colors ${
                         isFeatured
-                          ? "bg-gold text-deep-black hover:bg-gold-hover"
-                          : "bg-charcoal text-white hover:bg-deep-black"
+                          ? "bg-[#E50914] text-white hover:bg-[#C40812]"
+                          : "bg-[#0A0A0A] text-white hover:bg-[#E50914]"
                       }`}
                     >
                       {t.tuition.cta}

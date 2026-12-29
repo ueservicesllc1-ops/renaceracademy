@@ -21,9 +21,10 @@ export function ContactFormDemo() {
   const [topic, setTopic] = React.useState("admissions");
   const [message, setMessage] = React.useState("");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const [status, setStatus] = React.useState<"idle" | "validated" | "error">("idle");
+  const [status, setStatus] = React.useState<"idle" | "submitting" | "sent" | "error">("idle");
+  const [serverError, setServerError] = React.useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const isEs = locale === "es";
     const nextErrors: Record<string, string> = {};
@@ -43,24 +44,42 @@ export function ContactFormDemo() {
     }
 
     setErrors(nextErrors);
+    setServerError(null);
     if (Object.keys(nextErrors).length > 0) {
       setStatus("error");
       return;
     }
 
-    setStatus("validated");
-    notify({
-      tone: "info",
-      title: t.contactPage.successTitle,
-      message: t.contactPage.demoNotice,
-    });
+    setStatus("submitting");
+    try {
+      const res = await fetch("/api/public/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, phone, topic, message }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || t.contactPage.errorBody);
+      }
+      setStatus("sent");
+      setName("");
+      setEmail("");
+      setPhone("");
+      setMessage("");
+      notify({
+        tone: "success",
+        title: t.contactPage.successTitle,
+        message: t.contactPage.successBody,
+      });
+    } catch (err) {
+      setStatus("error");
+      setServerError(err instanceof Error ? err.message : t.contactPage.errorBody);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-5">
-      <Alert variant="gold">{t.contactPage.demoNotice}</Alert>
-
-      {status === "validated" && (
+      {status === "sent" && (
         <Alert variant="success" title={t.contactPage.successTitle}>
           {t.contactPage.successBody}
         </Alert>
@@ -68,7 +87,7 @@ export function ContactFormDemo() {
 
       {status === "error" && (
         <Alert variant="error" title={t.contactPage.errorTitle}>
-          {t.contactPage.errorBody}
+          {serverError ?? t.contactPage.errorBody}
         </Alert>
       )}
 
@@ -144,8 +163,12 @@ export function ContactFormDemo() {
         />
       </FormField>
 
-      <Button type="submit" variant="primary" size="md">
-        {t.contactPage.submitBtn}
+      <Button type="submit" variant="primary" size="md" disabled={status === "submitting"}>
+        {status === "submitting"
+          ? locale === "es"
+            ? "Enviando..."
+            : "Sending..."
+          : t.contactPage.submitBtn}
       </Button>
     </form>
   );

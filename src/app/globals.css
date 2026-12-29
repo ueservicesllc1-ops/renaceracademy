@@ -3,7 +3,9 @@
 :root {
   /* Brand Core Palette */
   --color-charcoal: #171717;
-  --color-deep-black: #101010;
+  --color-deep-black: #0A0A0A;
+  --color-renacer-red: #E50914;
+  --color-renacer-red-hover: #C40812;
   --color-gold: #C5A46D;
   --color-gold-hover: #B3925B;
   --color-gold-tint: #F5EFE3;
@@ -30,6 +32,8 @@
 @theme inline {
   --color-charcoal: var(--color-charcoal);
   --color-deep-black: var(--color-deep-black);
+  --color-renacer-red: var(--color-renacer-red);
+  --color-renacer-red-hover: var(--color-renacer-red-hover);
   --color-gold: var(--color-gold);
   --color-gold-hover: var(--color-gold-hover);
   --color-gold-tint: var(--color-gold-tint);
@@ -55,14 +59,23 @@
     scroll-behavior: smooth;
     background-color: var(--color-ivory);
     color: var(--color-charcoal);
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
     font-family: var(--font-sans);
     background-color: var(--color-ivory);
     color: var(--color-charcoal);
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  img,
+  video,
+  svg {
+    max-width: 100%;
   }
 
   h1,
@@ -89,26 +102,37 @@
 
 .text-display-xl {
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  font-size: clamp(1.85rem, 5vw, 4.25rem);
   line-height: 1.08;
   font-weight: 500;
   letter-spacing: -0.02em;
+  overflow-wrap: break-word;
 }
 
 .text-page-heading {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-size: clamp(1.65rem, 3.8vw, 3rem);
   line-height: 1.14;
   font-weight: 500;
   letter-spacing: -0.015em;
+  overflow-wrap: break-word;
 }
 
 .text-section-heading {
   font-family: var(--font-display);
-  font-size: clamp(1.625rem, 2.6vw, 2.25rem);
+  font-size: clamp(1.4rem, 2.8vw, 2.25rem);
   line-height: 1.2;
   font-weight: 500;
   letter-spacing: -0.01em;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .text-eyebrow {

@@ -18,14 +18,14 @@ export const BRAND = {
     borderGray: "#E7E5E0",
   },
   placeholders: {
-    email: "admissions@renacermusicacademy.example",
-    phone: "[Institutional Phone — Placeholder]",
-    address: "[Campus Street Address, City — Placeholder]",
-    hours: "Mon – Sat · 8:00 AM – 8:00 PM [Placeholder]",
+    email: "renacermusic.ec@gmail.com",
+    phone: "Paterson, NJ · Atención vía correo y portal",
+    address: "Iglesia Nuevo Nacimiento 'New Birth' · 316 Totowa Ave, Paterson, NJ 07502-2138",
+    hours: "Lun – Sáb · 9:00 AM – 8:00 PM (EST)",
     social: [
       { label: "Instagram", href: "#social-instagram" },
       { label: "YouTube", href: "#social-youtube" },
-      { label: "LinkedIn", href: "#social-linkedin" },
+      { label: "Facebook", href: "#social-facebook" },
     ],
   },
 } as const;
